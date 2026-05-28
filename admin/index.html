@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Musica Downloader</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 24px;
+    }
+
+    .sidebar {
+      background: rgba(26, 26, 46, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 24px;
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+    }
+
+    .sidebar h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .sidebar nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar nav a {
+      color: #aaa;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+      background: rgba(233, 69, 96, 0.1);
+      color: #e94560;
+    }
+
+    .content {
+      min-height: 400px;
+    }
+
+    .admin-section {
+      display: none;
+    }
+
+    .admin-section.active {
+      display: block;
+    }
+
+    .section-card {
+      background: rgba(26, 26, 46, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .section-card h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: #aaa;
+      font-weight: 500;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group select {
+      width: 100%;
+      padding: 11px 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+
+    .form-group select {
+      cursor: pointer;
+    }
+
+    .form-group select option {
+      background: #1a1a2e;
+    }
+
+    .form-group input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .form-group input[type="file"]::file-selector-button {
+      padding: 6px 14px;
+      background: #0f3460;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      margin-right: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e94560, #c73a52);
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(233, 69, 96, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: #e0e0e0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 11px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-danger {
+      background: rgba(180, 0, 0, 0.15);
+      color: #ff4444;
+      border: 1px solid rgba(180, 0, 0, 0.2);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-danger:hover {
+      background: rgba(180, 0, 0, 0.25);
+    }
+
+    .album-manager {
+      margin-top: 6px;
+    }
+
+    .album-item {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .album-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .album-item-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .song-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .song-row span {
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .song-row span::before {
+      content: "\266B";
+      color: #e94560;
+      font-size: 0.85rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 3px;
+      margin-top: 14px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #ff6b8a);
+      width: 0%;
+      transition: width 0.3s;
+      border-radius: 3px;
+    }
+
+    .file-info {
+      font-size: 0.82rem;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Panel de Administracion</h1>
+    <div style="display:flex;gap:10px">
+      <a href="/" class="admin-link" style="background:#0f3460;box-shadow:none;">Pagina Principal</a>
+      <a href="#" class="admin-link" onclick="logout()" style="background:transparent;border:1px solid rgba(255,255,255,0.2);box-shadow:none;">Cerrar Sesion</a>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <h3>Menu</h3>
+      <nav>
+        <a class="active" onclick="showSection('dashboard')">📊 Dashboard</a>
+        <a onclick="showSection('create-album')">📁 Crear Album</a>
+        <a onclick="showSection('upload')">⬆ Subir Canciones</a>
+        <a onclick="showSection('manage')">🗂 Gestionar Albumes</a>
+        <a onclick="showSection('password')">🔒 Cambiar Contrasena</a>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <div class="admin-section active" id="section-dashboard">
+        <div class="section-card">
+          <h2>📊 Dashboard</h2>
+          <div id="dashboard-stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;"></div>
+        </div>
+      </div>
+
+      <div class="admin-section" id="section-create-album">
+        <div class="section-card">
+          <h2>📁 Crear Album</h2>
+          <div class="form-group">
+            <label>Nombre del album</label>
+            <input type="text" id="albumName" placeholder="Ej: Rock 80s, Jazz Clasico...">
+          </div>
+          <button class="btn-primary" onclick="createAlbum()">Crear Album</button>
+        </div>
+      </div>
+
+      <div class="admin-section" id="section-upload">
+        <div class="section-card">
+          <h2>⬆ Subir Canciones</h2>
+          <div class="form-group">
+            <label>Album destino</label>
+            <select id="uploadAlbum"></select>
+          </div>
+          <div class="form-group">
+            <label>Archivos de audio</label>
+            <input type="file" id="songFiles" multiple accept=".mp3,.wav,.flac,.ogg,.m4a,.aac,.wma">
+            <div class="file-info">Formatos permitidos: MP3, WAV, FLAC, OGG, M4A, AAC, WMA</div>
+          </div>
+          <div class="progress-bar" id="progressBar">
+            <div class="fill" id="progressFill"></div>
+          </div>
+          <button class="btn-primary" onclick="uploadSongs()">Subir Canciones</button>
+        </div>
+      </div>
+
+      <div class="admin-section" id="section-manage">
+        <div class="section-card">
+          <h2>🗂 Gestionar Albumes</h2>
+          <div class="album-manager" id="albums-admin"></div>
+        </div>
+      </div>
+
+      <div class="admin-section" id="section-password">
+        <div class="section-card">
+          <h2>🔒 Cambiar Contrasena</h2>
+          <div class="form-group">
+            <label>Contrasena actual</label>
+            <input type="password" id="currentPassword" placeholder="Ingresa tu contrasena actual">
+          </div>
+          <div class="form-group">
+            <label>Nueva contrasena</label>
+            <input type="password" id="newPassword" placeholder="Minimo 4 caracteres">
+          </div>
+          <div class="form-group">
+            <label>Confirmar nueva contrasena</label>
+            <input type="password" id="confirmPassword" placeholder="Repite la nueva contrasena">
+          </div>
+          <button class="btn-primary" onclick="changePassword()">Cambiar Contrasena</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    async function checkAuth() {
+      const res = await fetch("/api/admin/check");
+      const data = await res.json();
+      if (!data.authenticated) {
+        window.location.href = "/admin/login.html";
+      }
+    }
+    checkAuth();
+
+    function showSection(id) {
+      document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".sidebar nav a").forEach(a => a.classList.remove("active"));
+      document.getElementById("section-" + id).classList.add("active");
+      document.querySelector(`.sidebar nav a[onclick*='${id}']`).classList.add("active");
+    }
+
+    async function loadDashboard() {
+      const res = await fetch("/api/albums");
+      const albums = await res.json();
+      const totalAlbums = albums.length;
+      const totalSongs = albums.reduce((acc, a) => acc + a.songs.length, 0);
+      document.getElementById("dashboard-stats").innerHTML = `
+        <div style="background:rgba(15,52,96,0.3);border-radius:12px;padding:20px;text-align:center;border:1px solid rgba(15,52,96,0.3)">
+          <div style="font-size:2rem;font-weight:700;color:#e94560">${totalAlbums}</div>
+          <div style="font-size:0.85rem;color:#888;margin-top:4px">Albumes</div>
+        </div>
+        <div style="background:rgba(233,69,96,0.1);border-radius:12px;padding:20px;text-align:center;border:1px solid rgba(233,69,96,0.15)">
+          <div style="font-size:2rem;font-weight:700;color:#e94560">${totalSongs}</div>
+          <div style="font-size:0.85rem;color:#888;margin-top:4px">Canciones</div>
+        </div>
+      `;
+    }
+
+    async function loadAlbums() {
+      const res = await fetch("/api/albums");
+      const albums = await res.json();
+
+      const select = document.getElementById("uploadAlbum");
+      select.innerHTML = albums.map(a =>
+        `<option value="${a.name}">${a.name}</option>`
+      ).join("");
+
+      const container = document.getElementById("albums-admin");
+      container.innerHTML = albums.map(a => `
+        <div class="album-item">
+          <div class="album-item-header">
+            <h3>${a.name}</h3>
+            <button class="btn-danger" onclick="deleteAlbum('${a.name}')">Eliminar Album</button>
+          </div>
+          ${a.songs.length === 0
+            ? '<p style="color:#555;font-size:0.85rem;padding:8px 0">Sin canciones</p>'
+            : a.songs.map(s => `
+              <div class="song-row">
+                <span>${s}</span>
+                <button class="btn-danger" onclick="deleteSong('${a.name}', '${s}')">Eliminar</button>
+              </div>
+            `).join("")
+          }
+        </div>
+      `).join("");
+    }
+
+    async function createAlbum() {
+      const name = document.getElementById("albumName").value.trim();
+      if (!name) return showToast("Escribe un nombre para el album");
+      await fetch("/api/album", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      document.getElementById("albumName").value = "";
+      showToast("Album \"" + name + "\" creado");
+      loadAlbums();
+      loadDashboard();
+    }
+
+    async function uploadSongs() {
+      const album = document.getElementById("uploadAlbum").value;
+      const files = document.getElementById("songFiles").files;
+      if (files.length === 0) return showToast("Selecciona archivos de audio");
+
+      const bar = document.getElementById("progressBar");
+      const fill = document.getElementById("progressFill");
+      bar.style.display = "block";
+
+      const formData = new FormData();
+      formData.append("album", album);
+      for (const f of files) formData.append("songs", f);
+
+      const xhr = new XMLHttpRequest();
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          fill.style.width = (e.loaded / e.total * 100) + "%";
+        }
+      };
+      xhr.onload = () => {
+        fill.style.width = "100%";
+        setTimeout(() => { bar.style.display = "none"; fill.style.width = "0%"; }, 1500);
+        document.getElementById("songFiles").value = "";
+        showToast(files.length + " cancion(es) subida(s) a \"" + album + "\"");
+        loadAlbums();
+        loadDashboard();
+      };
+      xhr.onerror = () => {
+        showToast("Error al subir archivos");
+        bar.style.display = "none";
+      };
+      xhr.open("POST", "/api/upload");
+      xhr.send(formData);
+    }
+
+    async function deleteAlbum(name) {
+      if (!confirm(`Eliminar el album "${name}" y todas sus canciones?`)) return;
+      await fetch(`/api/album/${encodeURIComponent(name)}`, { method: "DELETE" });
+      showToast("Album \"" + name + "\" eliminado");
+      loadAlbums();
+      loadDashboard();
+    }
+
+    async function deleteSong(album, song) {
+      if (!confirm(`Eliminar "${song}"?`)) return;
+      await fetch(`/api/song/${encodeURIComponent(album)}/${encodeURIComponent(song)}`, { method: "DELETE" });
+      showToast("Cancion eliminada");
+      loadAlbums();
+      loadDashboard();
+    }
+
+    async function changePassword() {
+      const current = document.getElementById("currentPassword").value;
+      const newPass = document.getElementById("newPassword").value;
+      const confirm = document.getElementById("confirmPassword").value;
+
+      if (!current || !newPass) return showToast("Completa todos los campos");
+      if (newPass.length < 4) return showToast("La contrasena debe tener al menos 4 caracteres");
+      if (newPass !== confirm) return showToast("Las contrasenas no coinciden");
+
+      const res = await fetch("/api/admin/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: current, newPassword: newPass }),
+      });
+
+      if (res.ok) {
+        document.getElementById("currentPassword").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+        showToast("Contrasena cambiada correctamente");
+      } else {
+        const data = await res.json();
+        showToast(data.error || "Error al cambiar contrasena");
+      }
+    }
+
+    async function logout() {
+      await fetch("/api/admin/logout", { method: "POST" });
+      window.location.href = "/admin/login.html";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    loadDashboard();
+    loadAlbums();
+  </script>
+</body>
+</html>

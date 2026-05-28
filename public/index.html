@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musica Downloader</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>Musica Downloader</h1>
+    <a href="/admin" class="admin-link">Admin</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h2>Tu musica, siempre disponible</h2>
+      <p>Descarga albumes completos o canciones individuales</p>
+    </div>
+    <div class="albums-grid" id="albums-container"></div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    async function loadAlbums() {
+      const res = await fetch("/api/albums");
+      const albums = await res.json();
+      const container = document.getElementById("albums-container");
+      container.innerHTML = "";
+
+      if (albums.length === 0) {
+        container.innerHTML = '<div class="empty"><p style="font-size:2rem;margin-bottom:10px">🎵</p><p>No hay musica disponible aun</p></div>';
+        return;
+      }
+
+      albums.forEach((album) => {
+        const card = document.createElement("div");
+        card.className = "album-card";
+        card.innerHTML = `
+          <div class="album-header">
+            <h2>${album.name}</h2>
+            <button class="btn-zip" onclick="downloadAlbum('${album.name}')">
+              ⬇ Descargar ZIP
+            </button>
+          </div>
+          <div class="song-list">
+            ${album.songs.length === 0
+              ? '<p class="empty">Sin canciones</p>'
+              : album.songs.map((song) => `
+                <div class="song-item">
+                  <span>${song}</span>
+                  <button class="btn-download" onclick="downloadSong('${album.name}', '${song}')">
+                    Descargar
+                  </button>
+                </div>
+              `).join("")
+            }
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function downloadAlbum(album) {
+      window.location.href = `/api/download/${encodeURIComponent(album)}`;
+      showToast("Descargando " + album + ".zip");
+    }
+
+    function downloadSong(album, song) {
+      window.location.href = `/api/download/${encodeURIComponent(album)}?song=${encodeURIComponent(song)}`;
+      showToast("Descargando " + song);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    loadAlbums();
+  </script>
+</body>
+</html>
